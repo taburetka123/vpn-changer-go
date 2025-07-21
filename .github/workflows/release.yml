@@ -94,8 +94,9 @@ jobs:
 
     - name: Generate release notes
       id: release_notes
+      shell: powershell
       run: |
-        cat > release_notes.md << 'EOF'
+        @"
         # VPN Changer Go ${{ env.VERSION }}
         
         ## What's New
@@ -140,11 +141,12 @@ jobs:
         ---
         
         For issues and support, please visit the [GitHub repository](https://github.com/taburetka123/vpn-changer-go).
-        EOF
+"@ | Out-File -FilePath release_notes.md -Encoding utf8
         
-        echo "release_notes<<EOF" >> $GITHUB_OUTPUT
-        cat release_notes.md >> $GITHUB_OUTPUT
-        echo "EOF" >> $GITHUB_OUTPUT
+        $releaseNotes = Get-Content -Path release_notes.md -Raw
+        "release_notes<<EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+        $releaseNotes | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 -NoNewline
+        "EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v1
