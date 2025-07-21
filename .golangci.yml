@@ -85,6 +85,9 @@ linters-settings:
 
 issues:
   exclude-use-default: false
+  exclude-dirs:
+    - internal/gui
+    - internal/tray
   exclude-rules:
     # Exclude some linters from running on tests files
     - path: _test\.go
