@@ -1,0 +1,116 @@
+# golangci-lint configuration for VPN Changer Go
+run:
+  timeout: 5m
+  issues-exit-code: 1
+  tests: true
+  modules-download-mode: readonly
+
+output:
+  format: colored-line-number
+  print-issued-lines: true
+  print-linter-name: true
+
+linters:
+  enable:
+    - errcheck      # Check for unchecked errors
+    - gosimple      # Simplify Go code
+    - govet         # Vet examines Go source code
+    - ineffassign   # Detect ineffectual assignments
+    - staticcheck   # Staticcheck is a go vet on steroids
+    - typecheck     # Type-check Go code
+    - unused        # Check for unused constants, variables, functions and types
+    - gofmt         # Check whether code was gofmt-ed
+    - goimports     # Check imports
+    - misspell      # Find commonly misspelled English words
+    - unparam       # Report unused function parameters
+    - gosec         # Security-focused linter
+    - bodyclose     # Check whether HTTP response body is closed
+    - noctx         # Find sending http request without context.Context
+    - rowserrcheck  # Check whether Err of rows is checked
+    - sqlclosecheck # Check that sql.Rows and sql.Stmt are closed
+    - unconvert     # Remove unnecessary type conversions
+    - gocritic      # Most opinionated Go source code linter
+    - revive        # Fast, configurable, extensible, flexible linter for Go
+
+  disable:
+    - deadcode      # Deprecated
+    - varcheck      # Deprecated  
+    - structcheck   # Deprecated
+    - scopelint     # Deprecated
+
+linters-settings:
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+    
+  govet:
+    check-shadowing: true
+    enable-all: true
+    
+  gofmt:
+    simplify: true
+    
+  goimports:
+    local-prefixes: vpn-changer
+    
+  misspell:
+    locale: US
+    
+  unparam:
+    check-exported: true
+    
+  gosec:
+    severity: medium
+    confidence: medium
+    
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - style
+      - performance
+      - experimental
+      - opinionated
+    disabled-checks:
+      - commentedOutCode
+      - whyNoLint
+      
+  revive:
+    rules:
+      - name: exported
+        severity: warning
+        disabled: false
+        arguments:
+          - "checkPrivateReceivers"
+          - "sayRepetitiveInsteadOfStutters"
+
+issues:
+  exclude-use-default: false
+  exclude-rules:
+    # Exclude some linters from running on tests files
+    - path: _test\.go
+      linters:
+        - gosec
+        - unparam
+        - gocritic
+    
+    # Exclude shadow checking on err variables (very common pattern)
+    - text: "shadow: declaration of \"err\""
+      linters:
+        - govet
+        
+    # Exclude G404 (weak random number generator) for non-crypto use
+    - text: "G404:"
+      linters:
+        - gosec
+        
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  new: false
+
+severity:
+  default-severity: error
+  case-sensitive: false
+  rules:
+    - linters:
+        - revive
+      severity: warning

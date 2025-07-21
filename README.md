@@ -1,5 +1,12 @@
 # VPN Changer (Go Implementation)
 
+[![CI](https://github.com/taburetka123/vpn-changer-go/workflows/CI/badge.svg)](https://github.com/taburetka123/vpn-changer-go/actions/workflows/ci.yml)
+[![Release](https://github.com/taburetka123/vpn-changer-go/workflows/Release/badge.svg)](https://github.com/taburetka123/vpn-changer-go/actions/workflows/release.yml)
+[![Go Report Card](https://goreportcard.com/badge/github.com/taburetka123/vpn-changer-go)](https://goreportcard.com/report/github.com/taburetka123/vpn-changer-go)
+[![codecov](https://codecov.io/gh/taburetka123/vpn-changer-go/branch/main/graph/badge.svg)](https://codecov.io/gh/taburetka123/vpn-changer-go)
+[![Latest Release](https://img.shields.io/github/release/taburetka123/vpn-changer-go.svg)](https://github.com/taburetka123/vpn-changer-go/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 A lightweight, fast VPN policy switcher for routers with telnet access, rewritten in Go for improved performance and reduced memory usage.
 
 ## Features
@@ -15,21 +22,39 @@ A lightweight, fast VPN policy switcher for routers with telnet access, rewritte
 
 ## Installation
 
-### Prerequisites
-- Go 1.21 or later
+### Download Pre-built Binaries (Recommended)
+
+Download the latest release for your platform from the [releases page](https://github.com/taburetka123/vpn-changer-go/releases/latest):
+
+| Platform | Architecture | Download |
+|----------|-------------|----------|
+| Windows | x64 | `vpn-changer-windows-amd64.zip` |
+| Windows | ARM64 | `vpn-changer-windows-arm64.zip` |
+| Linux | x64 | `vpn-changer-linux-amd64.tar.gz` |
+| Linux | ARM64 | `vpn-changer-linux-arm64.tar.gz` |
+| macOS | Intel | `vpn-changer-darwin-amd64.tar.gz` |
+| macOS | Apple Silicon | `vpn-changer-darwin-arm64.tar.gz` |
 
 ### Building from Source
 
+#### Prerequisites
+- Go 1.21 or later
+
+#### Build Steps
+
 ```bash
 # Clone the repository
-git clone git@github.com:taburetka123/vpn-changer-go.git
+git clone https://github.com/taburetka123/vpn-changer-go.git
 cd vpn-changer-go
 
-# Build the application
-go build -o vpn-changer cmd/main.go
+# Build using Make (recommended)
+make build
 
-# Or build with optimizations
+# Or build manually
 go build -ldflags="-s -w" -o vpn-changer cmd/main.go
+
+# Build for all platforms
+make build-all
 ```
 
 ### Cross-Platform Building
