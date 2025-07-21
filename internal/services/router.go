@@ -44,7 +44,6 @@ func (rs *RouterService) SwitchPolicy(policyName string) error {
 	// Set connection timeout
 	conn.SetDeadline(time.Now().Add(30 * time.Second))
 
-	reader := bufio.NewReader(conn)
 	writer := bufio.NewWriter(conn)
 
 	// Wait for initial prompt

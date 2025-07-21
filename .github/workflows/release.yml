@@ -67,32 +67,32 @@ jobs:
         # Build for Windows (amd64)
         GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build \
           -ldflags="-s -w -X main.Version=$VERSION -X main.BuildTime=$BUILD_TIME" \
-          -o dist/vpn-changer-windows-amd64.exe cmd/main.go
+          -o dist/vpn-changer-windows-amd64.exe cmd/main_simple.go
         
         # Build for Windows (arm64)
         GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go build \
           -ldflags="-s -w -X main.Version=$VERSION -X main.BuildTime=$BUILD_TIME" \
-          -o dist/vpn-changer-windows-arm64.exe cmd/main.go
+          -o dist/vpn-changer-windows-arm64.exe cmd/main_simple.go
         
         # Build for Linux (amd64)
         GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build \
           -ldflags="-s -w -X main.Version=$VERSION -X main.BuildTime=$BUILD_TIME" \
-          -o dist/vpn-changer-linux-amd64 cmd/main.go
+          -o dist/vpn-changer-linux-amd64 cmd/main_simple.go
         
         # Build for Linux (arm64)
         GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build \
           -ldflags="-s -w -X main.Version=$VERSION -X main.BuildTime=$BUILD_TIME" \
-          -o dist/vpn-changer-linux-arm64 cmd/main.go
+          -o dist/vpn-changer-linux-arm64 cmd/main_simple.go
         
         # Build for macOS (amd64)
         GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build \
           -ldflags="-s -w -X main.Version=$VERSION -X main.BuildTime=$BUILD_TIME" \
-          -o dist/vpn-changer-darwin-amd64 cmd/main.go
+          -o dist/vpn-changer-darwin-amd64 cmd/main_simple.go
         
         # Build for macOS (arm64/Apple Silicon)
         GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build \
           -ldflags="-s -w -X main.Version=$VERSION -X main.BuildTime=$BUILD_TIME" \
-          -o dist/vpn-changer-darwin-arm64 cmd/main.go
+          -o dist/vpn-changer-darwin-arm64 cmd/main_simple.go
 
     - name: Create checksums
       run: |

@@ -36,11 +36,17 @@ test-coverage:
 	@echo "Running tests with coverage..."
 	@go test -cover ./...
 
-# Build for current platform
+# Build for current platform (simple version without GUI)
 .PHONY: build
 build: deps
-	@echo "Building for current platform..."
-	@go build $(LDFLAGS) -o $(APP_NAME) cmd/main.go
+	@echo "Building for current platform (simple version)..."
+	@go build $(LDFLAGS) -o $(APP_NAME) cmd/main_simple.go
+
+# Build GUI version (requires GUI dependencies)
+.PHONY: build-gui
+build-gui: deps
+	@echo "Building GUI version for current platform..."
+	@go build $(LDFLAGS) -o $(APP_NAME)-gui cmd/main.go
 
 # Build for all supported platforms
 .PHONY: build-all
