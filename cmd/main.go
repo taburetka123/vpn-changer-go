@@ -4,15 +4,29 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"time"
 
 	"vpn-changer/internal/gui"
 	"vpn-changer/internal/services"
 )
 
+var (
+	Version   = "dev"
+	BuildTime = "unknown"
+)
+
 func main() {
 	// Parse command line flags
 	minimized := flag.Bool("minimized", false, "Start application minimized to system tray")
+	version := flag.Bool("version", false, "Show version information")
 	flag.Parse()
+
+	// Handle version flag
+	if *version {
+		fmt.Printf("VPN Changer Go v%s\n", Version)
+		fmt.Printf("Built: %s\n", BuildTime)
+		os.Exit(0)
+	}
 
 	// Initialize logging service
 	logger, err := services.NewLoggingService()
@@ -22,7 +36,19 @@ func main() {
 	}
 	defer logger.Close()
 
-	logger.Info("VPN Changer starting up")
+	logger.Info(fmt.Sprintf("VPN Changer Go v%s starting up (built: %s)", Version, BuildTime))
+
+	// Ensure single instance
+	singleInstance := services.NewSingleInstanceService(logger)
+	if !singleInstance.TryLock() {
+		logger.Info("Another instance is already running, waiting...")
+		if !singleInstance.WaitForPreviousInstance(3 * time.Second) {
+			fmt.Fprintf(os.Stderr, "VPN Changer is already running.\n")
+			logger.Info("Exiting due to another running instance")
+			os.Exit(1)
+		}
+	}
+	defer singleInstance.Release()
 
 	// Initialize configuration service
 	configSvc, err := services.NewConfigService()

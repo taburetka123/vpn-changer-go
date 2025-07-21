@@ -1,0 +1,135 @@
+package services
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"syscall"
+	"time"
+)
+
+// SingleInstanceService ensures only one instance of the application runs
+type SingleInstanceService struct {
+	lockFile string
+	logger   *LoggingService
+}
+
+// NewSingleInstanceService creates a new single instance service
+func NewSingleInstanceService(logger *LoggingService) *SingleInstanceService {
+	homeDir, _ := os.UserHomeDir()
+	
+	var lockDir string
+	if runtime.GOOS == "windows" {
+		if appData := os.Getenv("APPDATA"); appData != "" {
+			lockDir = filepath.Join(appData, "VpnChanger")
+		} else {
+			lockDir = filepath.Join(homeDir, "AppData", "Roaming", "VpnChanger")
+		}
+	} else {
+		lockDir = filepath.Join(homeDir, ".local", "share", "vpn-changer")
+	}
+	
+	os.MkdirAll(lockDir, 0755)
+	
+	return &SingleInstanceService{
+		lockFile: filepath.Join(lockDir, "vpn-changer.lock"),
+		logger:   logger,
+	}
+}
+
+// TryLock attempts to acquire the single instance lock
+func (sis *SingleInstanceService) TryLock() bool {
+	// Try to create the lock file exclusively
+	file, err := os.OpenFile(sis.lockFile, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0644)
+	if err != nil {
+		// Lock file exists, check if the process is still running
+		return sis.checkAndCleanupStale()
+	}
+	
+	// Write current process ID to lock file
+	fmt.Fprintf(file, "%d\n", os.Getpid())
+	file.Close()
+	
+	sis.logger.Info(fmt.Sprintf("Acquired single instance lock: %s", sis.lockFile))
+	return true
+}
+
+// checkAndCleanupStale checks if the existing lock is stale and cleans it up if necessary
+func (sis *SingleInstanceService) checkAndCleanupStale() bool {
+	// Read the existing lock file
+	data, err := os.ReadFile(sis.lockFile)
+	if err != nil {
+		return false
+	}
+	
+	var pid int
+	if _, err := fmt.Sscanf(string(data), "%d", &pid); err != nil {
+		// Invalid lock file, remove it
+		sis.cleanup()
+		return sis.TryLock()
+	}
+	
+	// Check if the process is still running
+	if !sis.isProcessRunning(pid) {
+		sis.logger.Info(fmt.Sprintf("Cleaning up stale lock file (PID %d no longer running)", pid))
+		sis.cleanup()
+		return sis.TryLock()
+	}
+	
+	sis.logger.Info(fmt.Sprintf("Another instance is already running (PID %d)", pid))
+	return false
+}
+
+// isProcessRunning checks if a process with the given PID is running
+func (sis *SingleInstanceService) isProcessRunning(pid int) bool {
+	if runtime.GOOS == "windows" {
+		// On Windows, try to open the process
+		handle, err := syscall.OpenProcess(0x1000, false, uint32(pid)) // PROCESS_QUERY_LIMITED_INFORMATION
+		if err != nil {
+			return false
+		}
+		syscall.CloseHandle(handle)
+		return true
+	} else {
+		// On Unix-like systems, use kill signal 0 to test if process exists
+		process, err := os.FindProcess(pid)
+		if err != nil {
+			return false
+		}
+		
+		err = process.Signal(syscall.Signal(0))
+		return err == nil
+	}
+}
+
+// WaitForPreviousInstance waits for the previous instance to exit
+func (sis *SingleInstanceService) WaitForPreviousInstance(maxWait time.Duration) bool {
+	start := time.Now()
+	ticker := time.NewTicker(100 * time.Millisecond)
+	defer ticker.Stop()
+	
+	for {
+		select {
+		case <-ticker.C:
+			if sis.TryLock() {
+				return true
+			}
+			
+			if time.Since(start) > maxWait {
+				return false
+			}
+		}
+	}
+}
+
+// Release releases the single instance lock
+func (sis *SingleInstanceService) Release() {
+	sis.cleanup()
+	sis.logger.Info("Released single instance lock")
+}
+
+// cleanup removes the lock file
+func (sis *SingleInstanceService) cleanup() {
+	os.Remove(sis.lockFile)
+}
