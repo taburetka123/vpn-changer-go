@@ -4,11 +4,8 @@ import (
 	"bufio"
 	"fmt"
 	"net"
-	"strconv"
 	"strings"
 	"time"
-
-	"vpn-changer/internal/models"
 )
 
 // RouterService handles communication with the router

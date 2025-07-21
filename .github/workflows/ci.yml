@@ -30,12 +30,14 @@ jobs:
         path: |
           ~/.cache/go-build
           ~/go/pkg/mod
-        key: ${{ runner.os }}-go-${{ matrix.go-version }}-${{ hashFiles('**/go.sum') }}
+        key: ${{ runner.os }}-go-${{ matrix.go-version }}-${{ hashFiles('**/go.mod') }}
         restore-keys: |
           ${{ runner.os }}-go-${{ matrix.go-version }}-
 
     - name: Download dependencies
-      run: go mod download
+      run: |
+        go mod tidy
+        go mod download
 
     - name: Verify dependencies
       run: go mod verify
@@ -107,7 +109,7 @@ jobs:
           cmd/main.go
 
     - name: Upload build artifacts
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: vpn-changer-${{ matrix.goos }}-${{ matrix.goarch }}
         path: vpn-changer-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.suffix }}
@@ -146,11 +148,11 @@ jobs:
         go-version: '1.21'
 
     - name: Run Gosec Security Scanner
-      uses: securecodewarrior/github-action-gosec@master
+      uses: securecodewarrior/github-action-gosec@v1
       with:
         args: '-no-fail -fmt sarif -out results.sarif ./...'
         
     - name: Upload SARIF file
-      uses: github/codeql-action/upload-sarif@v2
+      uses: github/codeql-action/upload-sarif@v3
       with:
         sarif_file: results.sarif
