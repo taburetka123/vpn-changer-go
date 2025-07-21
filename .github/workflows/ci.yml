@@ -55,23 +55,8 @@ jobs:
 
   build:
     name: Build
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     needs: test
-    strategy:
-      matrix:
-        include:
-          - goos: windows
-            goarch: amd64
-            suffix: .exe
-          - goos: linux
-            goarch: amd64
-            suffix: ""
-          - goos: darwin
-            goarch: amd64
-            suffix: ""
-          - goos: darwin
-            goarch: arm64
-            suffix: ""
 
     steps:
     - name: Checkout code
@@ -86,33 +71,31 @@ jobs:
       uses: actions/cache@v3
       with:
         path: |
-          ~/.cache/go-build
-          ~/go/pkg/mod
-        key: ${{ runner.os }}-go-1.21-${{ hashFiles('**/go.sum') }}
+          ~\AppData\Local\go-build
+          ~\go\pkg\mod
+        key: ${{ runner.os }}-go-1.22-${{ hashFiles('**/go.sum') }}
         restore-keys: |
-          ${{ runner.os }}-go-1.21-
+          ${{ runner.os }}-go-1.22-
 
-    - name: Build binary
-      env:
-        GOOS: ${{ matrix.goos }}
-        GOARCH: ${{ matrix.goarch }}
-        CGO_ENABLED: 0
+    - name: Build Windows GUI version
+      shell: powershell
       run: |
-        VERSION=${GITHUB_REF#refs/tags/}
-        if [[ "$VERSION" == "refs/heads/"* ]]; then
-          VERSION=${GITHUB_SHA::8}
-        fi
-        BUILD_TIME=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+        $VERSION = if ($env:GITHUB_REF -match "refs/tags/") { 
+          $env:GITHUB_REF -replace "refs/tags/", ""
+        } else { 
+          $env:GITHUB_SHA.Substring(0,8)
+        }
+        $BUILD_TIME = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
         
-        go build -ldflags="-s -w -X main.Version=$VERSION -X main.BuildTime=$BUILD_TIME" \
-          -o vpn-changer-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.suffix }} \
-          cmd/main_simple.go
+        go build -ldflags="-s -w -H windowsgui -X main.Version=$VERSION -X main.BuildTime=$BUILD_TIME" `
+          -o vpn-changer-windows-amd64.exe `
+          cmd/main.go
 
     - name: Upload build artifacts
       uses: actions/upload-artifact@v4
       with:
-        name: vpn-changer-${{ matrix.goos }}-${{ matrix.goarch }}
-        path: vpn-changer-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.suffix }}
+        name: vpn-changer-windows-amd64
+        path: vpn-changer-windows-amd64.exe
         retention-days: 30
 
   lint:
@@ -129,9 +112,9 @@ jobs:
         go-version: '1.22'
 
     - name: golangci-lint
-      uses: golangci/golangci-lint-action@v3
+      uses: golangci/golangci-lint-action@v6
       with:
-        version: latest
+        version: v2.3.0
         args: --timeout=5m
 
   # security:
