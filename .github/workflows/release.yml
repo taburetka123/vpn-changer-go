@@ -96,7 +96,7 @@ jobs:
       id: release_notes
       shell: powershell
       run: |
-        @"
+        $releaseNotes = @"
         # VPN Changer Go ${{ env.VERSION }}
         
         ## What's New
@@ -109,7 +109,6 @@ jobs:
         - **Binary Size**: Self-contained binaries with no runtime dependencies
         
         ### ✨ Features
-        - Cross-platform support (Windows, Linux, macOS)
         - Modern Fyne-based GUI interface
         - System tray integration with policy switching
         - Telnet communication with MikroTik routers
@@ -122,28 +121,27 @@ jobs:
         
         | Platform | Architecture | Download |
         |----------|-------------|----------|
-        | Windows | x64 | `vpn-changer-windows-amd64.zip` |
+        | Windows | x64 | vpn-changer-windows-amd64.zip |
         
         ### 🔧 Installation
         
-        1. Download the appropriate archive for your platform
-        2. Extract the binary
-        3. Run `./vpn-changer --version` to verify installation
-        4. Configure your router settings in the application
+        1. Download the Windows zip file
+        2. Extract the executable
+        3. Run the application to configure your router settings
         
         ### ✅ Verification
         
-        All binaries are signed and checksums are provided in `checksums.txt`.
+        Checksums are provided in checksums.txt.
         
-        **Built from commit:** `${{ env.COMMIT_SHA }}`  
-        **Build time:** `${{ env.BUILD_TIME }}`
+        **Built from commit:** ${{ env.COMMIT_SHA }}  
+        **Build time:** ${{ env.BUILD_TIME }}
         
         ---
         
         For issues and support, please visit the [GitHub repository](https://github.com/taburetka123/vpn-changer-go).
-"@ | Out-File -FilePath release_notes.md -Encoding utf8
+"@
         
-        $releaseNotes = Get-Content -Path release_notes.md -Raw
+        $releaseNotes | Out-File -FilePath release_notes.md -Encoding utf8
         "release_notes<<EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
         $releaseNotes | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 -NoNewline
         "EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
