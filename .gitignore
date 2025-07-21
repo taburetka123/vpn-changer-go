@@ -36,4 +36,4 @@ Thumbs.db
 *.log
 
 # Config files with sensitive data
-config.json
+config.jsonmain_simple
