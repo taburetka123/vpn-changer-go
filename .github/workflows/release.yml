@@ -96,54 +96,29 @@ jobs:
       id: release_notes
       shell: powershell
       run: |
-        $releaseNotes = @"
-        # VPN Changer Go ${{ env.VERSION }}
+        $body = "# VPN Changer Go $env:VERSION`n`n"
+        $body += "## What's New`n`n"
+        $body += "Complete Go rewrite with significant performance improvements:`n`n"
+        $body += "### Performance Improvements`n"
+        $body += "- Memory Usage: Reduced from ~55MB to ~8-12MB (80-90% reduction)`n"
+        $body += "- Startup Time: Faster startup (<1 second vs 2-3 seconds)`n"
+        $body += "- Binary Size: Self-contained with no runtime dependencies`n`n"
+        $body += "### Features`n"
+        $body += "- Modern Fyne-based GUI interface`n"
+        $body += "- System tray integration with policy switching`n"
+        $body += "- Telnet communication with MikroTik routers`n"
+        $body += "- Configuration management with JSON storage`n"
+        $body += "- Single instance enforcement`n"
+        $body += "- Windows startup integration`n"
+        $body += "- Comprehensive logging`n`n"
+        $body += "### Installation`n"
+        $body += "1. Download vpn-changer-windows-amd64.zip`n"
+        $body += "2. Extract the executable`n"
+        $body += "3. Run the application to configure router settings`n`n"
+        $body += "Built from commit: $env:COMMIT_SHA | Build time: $env:BUILD_TIME"
         
-        ## What's New
-        
-        This release includes the complete Go rewrite of VPN Changer with significant performance improvements:
-        
-        ### 🚀 Performance Improvements
-        - **Memory Usage**: Reduced from ~55MB to ~8-12MB (80-90% reduction)
-        - **Startup Time**: Faster startup (<1 second vs 2-3 seconds)
-        - **Binary Size**: Self-contained binaries with no runtime dependencies
-        
-        ### ✨ Features
-        - Modern Fyne-based GUI interface
-        - System tray integration with policy switching
-        - Telnet communication with MikroTik routers
-        - Configuration management with JSON storage
-        - Single instance enforcement
-        - Windows startup integration
-        - Comprehensive logging
-        
-        ### 📦 Available Downloads
-        
-        | Platform | Architecture | Download |
-        |----------|-------------|----------|
-        | Windows | x64 | vpn-changer-windows-amd64.zip |
-        
-        ### 🔧 Installation
-        
-        1. Download the Windows zip file
-        2. Extract the executable
-        3. Run the application to configure your router settings
-        
-        ### ✅ Verification
-        
-        Checksums are provided in checksums.txt.
-        
-        **Built from commit:** ${{ env.COMMIT_SHA }}  
-        **Build time:** ${{ env.BUILD_TIME }}
-        
-        ---
-        
-        For issues and support, please visit the [GitHub repository](https://github.com/taburetka123/vpn-changer-go).
-"@
-        
-        $releaseNotes | Out-File -FilePath release_notes.md -Encoding utf8
         "release_notes<<EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-        $releaseNotes | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 -NoNewline
+        $body | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 -NoNewline
         "EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
     - name: Create GitHub Release
