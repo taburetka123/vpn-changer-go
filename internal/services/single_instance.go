@@ -17,7 +17,7 @@ type SingleInstanceService struct {
 // NewSingleInstanceService creates a new single instance service
 func NewSingleInstanceService(logger *LoggingService) *SingleInstanceService {
 	homeDir, _ := os.UserHomeDir()
-	
+
 	var lockDir string
 	if runtime.GOOS == "windows" {
 		if appData := os.Getenv("APPDATA"); appData != "" {
@@ -28,9 +28,11 @@ func NewSingleInstanceService(logger *LoggingService) *SingleInstanceService {
 	} else {
 		lockDir = filepath.Join(homeDir, ".local", "share", "vpn-changer")
 	}
-	
-	os.MkdirAll(lockDir, 0755)
-	
+
+	if err := os.MkdirAll(lockDir, 0755); err != nil {
+		logger.Error("Failed to create lock directory", err)
+	}
+
 	return &SingleInstanceService{
 		lockFile: filepath.Join(lockDir, "vpn-changer.lock"),
 		logger:   logger,
@@ -45,11 +47,15 @@ func (sis *SingleInstanceService) TryLock() bool {
 		// Lock file exists, check if the process is still running
 		return sis.checkAndCleanupStale()
 	}
-	
+
 	// Write current process ID to lock file
-	fmt.Fprintf(file, "%d\n", os.Getpid())
-	file.Close()
-	
+	if _, err := fmt.Fprintf(file, "%d\n", os.Getpid()); err != nil {
+		sis.logger.Error("Failed to write PID to lock file", err)
+	}
+	if err := file.Close(); err != nil {
+		sis.logger.Error("Failed to close lock file", err)
+	}
+
 	sis.logger.Info(fmt.Sprintf("Acquired single instance lock: %s", sis.lockFile))
 	return true
 }
@@ -61,21 +67,21 @@ func (sis *SingleInstanceService) checkAndCleanupStale() bool {
 	if err != nil {
 		return false
 	}
-	
+
 	var pid int
 	if _, err := fmt.Sscanf(string(data), "%d", &pid); err != nil {
 		// Invalid lock file, remove it
 		sis.cleanup()
 		return sis.TryLock()
 	}
-	
+
 	// Check if the process is still running
 	if !sis.isProcessRunning(pid) {
 		sis.logger.Info(fmt.Sprintf("Cleaning up stale lock file (PID %d no longer running)", pid))
 		sis.cleanup()
 		return sis.TryLock()
 	}
-	
+
 	sis.logger.Info(fmt.Sprintf("Another instance is already running (PID %d)", pid))
 	return false
 }
@@ -87,7 +93,7 @@ func (sis *SingleInstanceService) isProcessRunning(pid int) bool {
 	if err != nil {
 		return false
 	}
-	
+
 	// On Unix-like systems, send signal 0 to test if process exists
 	// On Windows, FindProcess always succeeds so we'll rely on the lock file mechanism
 	if runtime.GOOS == "windows" {
@@ -106,19 +112,17 @@ func (sis *SingleInstanceService) WaitForPreviousInstance(maxWait time.Duration)
 	start := time.Now()
 	ticker := time.NewTicker(100 * time.Millisecond)
 	defer ticker.Stop()
-	
-	for {
-		select {
-		case <-ticker.C:
-			if sis.TryLock() {
-				return true
-			}
-			
-			if time.Since(start) > maxWait {
-				return false
-			}
+
+	for range ticker.C {
+		if sis.TryLock() {
+			return true
+		}
+
+		if time.Since(start) > maxWait {
+			return false
 		}
 	}
+	return false
 }
 
 // Release releases the single instance lock
@@ -129,5 +133,7 @@ func (sis *SingleInstanceService) Release() {
 
 // cleanup removes the lock file
 func (sis *SingleInstanceService) cleanup() {
-	os.Remove(sis.lockFile)
+	if err := os.Remove(sis.lockFile); err != nil && !os.IsNotExist(err) {
+		sis.logger.Error("Failed to remove lock file", err)
+	}
 }

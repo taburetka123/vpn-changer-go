@@ -32,11 +32,11 @@ func (ss *StartupService) EnableStartup() error {
 	}
 
 	// Add to Windows startup registry
-	cmd := exec.Command("reg", "add", 
-		"HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run", 
-		"/v", "VpnChanger", 
-		"/t", "REG_SZ", 
-		"/d", fmt.Sprintf(`"%s" --minimized`, executablePath), 
+	cmd := exec.Command("reg", "add",
+		"HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+		"/v", "VpnChanger",
+		"/t", "REG_SZ",
+		"/d", fmt.Sprintf(`"%s" --minimized`, executablePath),
 		"/f")
 
 	if err := cmd.Run(); err != nil {
@@ -55,9 +55,9 @@ func (ss *StartupService) DisableStartup() error {
 	}
 
 	// Remove from Windows startup registry
-	cmd := exec.Command("reg", "delete", 
-		"HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run", 
-		"/v", "VpnChanger", 
+	cmd := exec.Command("reg", "delete",
+		"HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+		"/v", "VpnChanger",
 		"/f")
 
 	if err := cmd.Run(); err != nil {
@@ -76,8 +76,8 @@ func (ss *StartupService) IsStartupEnabled() bool {
 		return false
 	}
 
-	cmd := exec.Command("reg", "query", 
-		"HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run", 
+	cmd := exec.Command("reg", "query",
+		"HKEY_CURRENT_USER\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
 		"/v", "VpnChanger")
 
 	err := cmd.Run()
@@ -116,7 +116,7 @@ func (ss *StartupService) GetAutoStartPath() (string, error) {
 // EnableLinuxAutostart creates a .desktop file for Linux autostart
 func (ss *StartupService) EnableLinuxAutostart() error {
 	if runtime.GOOS != "linux" {
-		return fmt.Errorf("Linux autostart only supported on Linux")
+		return fmt.Errorf("linux autostart only supported on Linux")
 	}
 
 	homeDir, err := os.UserHomeDir()
@@ -153,7 +153,7 @@ X-GNOME-Autostart-enabled=true
 // DisableLinuxAutostart removes the Linux autostart desktop file
 func (ss *StartupService) DisableLinuxAutostart() error {
 	if runtime.GOOS != "linux" {
-		return fmt.Errorf("Linux autostart only supported on Linux")
+		return fmt.Errorf("linux autostart only supported on Linux")
 	}
 
 	homeDir, err := os.UserHomeDir()

@@ -25,10 +25,10 @@ func NewRouterService(config *ConfigService, logger *LoggingService) *RouterServ
 // SwitchPolicy switches the router policy via telnet
 func (rs *RouterService) SwitchPolicy(policyName string) error {
 	rs.logger.Info(fmt.Sprintf("[VPN] Starting policy switch to '%s'", policyName))
-	
+
 	config := rs.config.GetConfig()
 	router := config.Router
-	
+
 	rs.logger.Info(fmt.Sprintf("[VPN] Connecting to %s:%d...", router.HostIP, router.TelnetPort))
 
 	// Connect to router via telnet
@@ -37,12 +37,19 @@ func (rs *RouterService) SwitchPolicy(policyName string) error {
 		rs.logger.Error("[VPN] Failed to connect to router", err)
 		return fmt.Errorf("failed to connect to router: %w", err)
 	}
-	defer conn.Close()
+	defer func() {
+		if err := conn.Close(); err != nil {
+			rs.logger.Error("[VPN] Failed to close connection", err)
+		}
+	}()
 
 	rs.logger.Info("[VPN] Connected to router")
 
 	// Set connection timeout
-	conn.SetDeadline(time.Now().Add(30 * time.Second))
+	if err := conn.SetDeadline(time.Now().Add(30 * time.Second)); err != nil {
+		rs.logger.Error("[VPN] Failed to set connection deadline", err)
+		return fmt.Errorf("failed to set connection deadline: %w", err)
+	}
 
 	writer := bufio.NewWriter(conn)
 
@@ -55,7 +62,9 @@ func (rs *RouterService) SwitchPolicy(policyName string) error {
 	if _, err := writer.WriteString(router.Username + "\n"); err != nil {
 		return fmt.Errorf("failed to send username: %w", err)
 	}
-	writer.Flush()
+	if err := writer.Flush(); err != nil {
+		return fmt.Errorf("failed to flush writer: %w", err)
+	}
 	time.Sleep(1 * time.Second)
 
 	// Send password
@@ -63,7 +72,9 @@ func (rs *RouterService) SwitchPolicy(policyName string) error {
 	if _, err := writer.WriteString(router.Password + "\n"); err != nil {
 		return fmt.Errorf("failed to send password: %w", err)
 	}
-	writer.Flush()
+	if err := writer.Flush(); err != nil {
+		return fmt.Errorf("failed to flush writer: %w", err)
+	}
 	time.Sleep(1 * time.Second)
 
 	// Execute policy change command
@@ -72,7 +83,9 @@ func (rs *RouterService) SwitchPolicy(policyName string) error {
 	if _, err := writer.WriteString(command + "\n"); err != nil {
 		return fmt.Errorf("failed to send policy command: %w", err)
 	}
-	writer.Flush()
+	if err := writer.Flush(); err != nil {
+		return fmt.Errorf("failed to flush writer: %w", err)
+	}
 	time.Sleep(1 * time.Second)
 
 	// Save configuration
@@ -80,7 +93,9 @@ func (rs *RouterService) SwitchPolicy(policyName string) error {
 	if _, err := writer.WriteString("system configuration save\n"); err != nil {
 		return fmt.Errorf("failed to save configuration: %w", err)
 	}
-	writer.Flush()
+	if err := writer.Flush(); err != nil {
+		return fmt.Errorf("failed to flush writer: %w", err)
+	}
 	time.Sleep(1 * time.Second)
 
 	// Exit
@@ -88,7 +103,9 @@ func (rs *RouterService) SwitchPolicy(policyName string) error {
 	if _, err := writer.WriteString("exit\n"); err != nil {
 		return fmt.Errorf("failed to exit: %w", err)
 	}
-	writer.Flush()
+	if err := writer.Flush(); err != nil {
+		return fmt.Errorf("failed to flush writer: %w", err)
+	}
 	time.Sleep(500 * time.Millisecond)
 
 	// Update current policy in config
@@ -110,7 +127,9 @@ func (rs *RouterService) TestConnection() error {
 	if err != nil {
 		return fmt.Errorf("failed to connect to router: %w", err)
 	}
-	conn.Close()
+	if err := conn.Close(); err != nil {
+		rs.logger.Error("[VPN] Failed to close test connection", err)
+	}
 
 	return nil
 }
@@ -125,9 +144,16 @@ func (rs *RouterService) GetCurrentPolicy() (string, error) {
 		// If we can't query, return the stored current policy
 		return config.CurrentPolicy, nil
 	}
-	defer conn.Close()
+	defer func() {
+		if err := conn.Close(); err != nil {
+			rs.logger.Error("[VPN] Failed to close connection", err)
+		}
+	}()
 
-	conn.SetDeadline(time.Now().Add(15 * time.Second))
+	if err := conn.SetDeadline(time.Now().Add(15 * time.Second)); err != nil {
+		rs.logger.Error("[VPN] Failed to set connection deadline", err)
+		return config.CurrentPolicy, nil
+	}
 
 	reader := bufio.NewReader(conn)
 	writer := bufio.NewWriter(conn)
@@ -139,14 +165,18 @@ func (rs *RouterService) GetCurrentPolicy() (string, error) {
 	if _, err := writer.WriteString(router.Username + "\n"); err != nil {
 		return config.CurrentPolicy, nil
 	}
-	writer.Flush()
+	if err := writer.Flush(); err != nil {
+		return config.CurrentPolicy, fmt.Errorf("failed to flush writer: %w", err)
+	}
 	time.Sleep(1 * time.Second)
 
 	// Send password
 	if _, err := writer.WriteString(router.Password + "\n"); err != nil {
 		return config.CurrentPolicy, nil
 	}
-	writer.Flush()
+	if err := writer.Flush(); err != nil {
+		return config.CurrentPolicy, fmt.Errorf("failed to flush writer: %w", err)
+	}
 	time.Sleep(1 * time.Second)
 
 	// Query current host policy
@@ -154,7 +184,9 @@ func (rs *RouterService) GetCurrentPolicy() (string, error) {
 	if _, err := writer.WriteString(command + "\n"); err != nil {
 		return config.CurrentPolicy, nil
 	}
-	writer.Flush()
+	if err := writer.Flush(); err != nil {
+		return config.CurrentPolicy, fmt.Errorf("failed to flush writer: %w", err)
+	}
 	time.Sleep(1 * time.Second)
 
 	// Read response
@@ -172,8 +204,12 @@ func (rs *RouterService) GetCurrentPolicy() (string, error) {
 	}
 
 	// Exit
-	writer.WriteString("exit\n")
-	writer.Flush()
+	if _, err := writer.WriteString("exit\n"); err != nil {
+		rs.logger.Error("[VPN] Failed to send exit command", err)
+	}
+	if err := writer.Flush(); err != nil {
+		rs.logger.Error("[VPN] Failed to flush writer", err)
+	}
 
 	// Parse response to extract policy name
 	responseStr := response.String()

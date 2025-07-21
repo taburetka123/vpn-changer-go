@@ -14,16 +14,26 @@ func TestConfigService(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Failed to create temp directory: %v", err)
 	}
-	defer os.RemoveAll(tempDir)
+	defer func() {
+		if err := os.RemoveAll(tempDir); err != nil {
+			t.Logf("Failed to remove temp directory: %v", err)
+		}
+	}()
 
 	// Override the config path for testing
 	originalAppData := os.Getenv("APPDATA")
-	os.Setenv("APPDATA", tempDir)
+	if err := os.Setenv("APPDATA", tempDir); err != nil {
+		t.Fatalf("Failed to set APPDATA env: %v", err)
+	}
 	defer func() {
 		if originalAppData != "" {
-			os.Setenv("APPDATA", originalAppData)
+			if err := os.Setenv("APPDATA", originalAppData); err != nil {
+				t.Logf("Failed to restore APPDATA env: %v", err)
+			}
 		} else {
-			os.Unsetenv("APPDATA")
+			if err := os.Unsetenv("APPDATA"); err != nil {
+				t.Logf("Failed to unset APPDATA env: %v", err)
+			}
 		}
 	}()
 
@@ -88,7 +98,7 @@ func TestConfigService(t *testing.T) {
 
 func TestDefaultConfig(t *testing.T) {
 	config := models.NewDefaultConfig()
-	
+
 	if config == nil {
 		t.Fatal("NewDefaultConfig returned nil")
 	}

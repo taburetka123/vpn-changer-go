@@ -2,11 +2,11 @@ package models
 
 // RouterConfig holds router connection configuration
 type RouterConfig struct {
-	HostIP      string `json:"hostIP"`
-	Username    string `json:"username"`
-	Password    string `json:"password"`
-	MacAddress  string `json:"macAddress"`
-	TelnetPort  int    `json:"telnetPort"`
+	HostIP     string `json:"hostIP"`
+	Username   string `json:"username"`
+	Password   string `json:"password"`
+	MacAddress string `json:"macAddress"`
+	TelnetPort int    `json:"telnetPort"`
 }
 
 // PolicyConfig represents a network policy
@@ -19,12 +19,12 @@ type PolicyConfig struct {
 
 // AppConfig holds the complete application configuration
 type AppConfig struct {
-	Router           RouterConfig    `json:"router"`
-	Policies         []PolicyConfig  `json:"policies"`
-	CurrentPolicy    string          `json:"currentPolicy"`
-	StartWithWindows bool            `json:"startWithWindows"`
-	StartMinimized   bool            `json:"startMinimized"`
-	MinimizeToTray   bool            `json:"minimizeToTray"`
+	Router           RouterConfig   `json:"router"`
+	Policies         []PolicyConfig `json:"policies"`
+	CurrentPolicy    string         `json:"currentPolicy"`
+	StartWithWindows bool           `json:"startWithWindows"`
+	StartMinimized   bool           `json:"startMinimized"`
+	MinimizeToTray   bool           `json:"minimizeToTray"`
 }
 
 // NewDefaultConfig creates a new configuration with default values

@@ -57,12 +57,12 @@ func NewConfigService() (*ConfigService, error) {
 func (cs *ConfigService) GetConfig() *models.AppConfig {
 	cs.mu.RLock()
 	defer cs.mu.RUnlock()
-	
+
 	// Return a copy to prevent external modification
 	configCopy := *cs.config
 	configCopy.Policies = make([]models.PolicyConfig, len(cs.config.Policies))
 	copy(configCopy.Policies, cs.config.Policies)
-	
+
 	return &configCopy
 }
 
