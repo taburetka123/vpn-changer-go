@@ -92,41 +92,12 @@ jobs:
         # List all files
         Get-ChildItem
 
-    - name: Generate release notes
-      id: release_notes
-      shell: powershell
-      run: |
-        $body = "# VPN Changer Go $env:VERSION`n`n"
-        $body += "## What's New`n`n"
-        $body += "Complete Go rewrite with significant performance improvements:`n`n"
-        $body += "### Performance Improvements`n"
-        $body += "- Memory Usage: Reduced from ~55MB to ~8-12MB (80-90% reduction)`n"
-        $body += "- Startup Time: Faster startup (<1 second vs 2-3 seconds)`n"
-        $body += "- Binary Size: Self-contained with no runtime dependencies`n`n"
-        $body += "### Features`n"
-        $body += "- Modern Fyne-based GUI interface`n"
-        $body += "- System tray integration with policy switching`n"
-        $body += "- Telnet communication with MikroTik routers`n"
-        $body += "- Configuration management with JSON storage`n"
-        $body += "- Single instance enforcement`n"
-        $body += "- Windows startup integration`n"
-        $body += "- Comprehensive logging`n`n"
-        $body += "### Installation`n"
-        $body += "1. Download vpn-changer-windows-amd64.zip`n"
-        $body += "2. Extract the executable`n"
-        $body += "3. Run the application to configure router settings`n`n"
-        $body += "Built from commit: $env:COMMIT_SHA | Build time: $env:BUILD_TIME"
-        
-        "release_notes<<EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-        $body | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8 -NoNewline
-        "EOF" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-
     - name: Create GitHub Release
       uses: softprops/action-gh-release@v1
       with:
         tag_name: ${{ env.VERSION }}
         name: VPN Changer Go ${{ env.VERSION }}
-        body: ${{ steps.release_notes.outputs.release_notes }}
+        body: "VPN Changer rewritten in Go. Memory usage reduced from 55MB to 8-12MB. Download vpn-changer-windows-amd64.zip."
         draft: false
         prerelease: false
         generate_release_notes: true
