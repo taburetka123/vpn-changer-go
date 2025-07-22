@@ -168,7 +168,7 @@ func ShowSettingsDialog(parent fyne.Window, configSvc *services.ConfigService,
 		nil,
 		container.NewScroll(policyList),
 	)
-	policySection.Resize(fyne.NewSize(400, 300)) // Increased height from 200 to 300
+	policySection.Resize(fyne.NewSize(400, 200))
 
 	// Main content
 	content := container.NewVBox(
@@ -212,7 +212,7 @@ func ShowSettingsDialog(parent fyne.Window, configSvc *services.ConfigService,
 			}
 		}, parent)
 
-	d.Resize(fyne.NewSize(600, 700)) // Increased from 500x600 to 600x700
+	d.Resize(fyne.NewSize(500, 600))
 	d.Show()
 }
 
@@ -229,7 +229,7 @@ func showPolicyEditDialog(parent fyne.Window, policy *models.PolicyConfig, onSav
 		widget.NewFormItem("Display Name", displayNameEntry),
 	)
 
-	d := dialog.NewCustomConfirm("Edit Policy", "Save", "Cancel", form,
+	dialog.ShowCustomConfirm("Edit Policy", "Save", "Cancel", form,
 		func(save bool) {
 			if save {
 				policy.Name = nameEntry.Text
@@ -239,7 +239,4 @@ func showPolicyEditDialog(parent fyne.Window, policy *models.PolicyConfig, onSav
 				}
 			}
 		}, parent)
-	
-	d.Resize(fyne.NewSize(400, 200)) // Set appropriate size for policy dialog
-	d.Show()
 }
