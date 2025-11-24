@@ -3,98 +3,63 @@ package gui
 import (
 	"fmt"
 
-	"github.com/getlantern/systray"
+	"fyne.io/fyne/v2"
 
 	"vpn-changer/internal/services"
 )
 
-// SetupSystemTray sets up the system tray icon and menu
-func SetupSystemTray(mainWindow *MainWindow, configSvc *services.ConfigService,
-	routerSvc *services.RouterService, logger *services.LoggingService) {
+// CreateSystemTrayMenu creates the system tray menu using Fyne's native support
+func CreateSystemTrayMenu(mainWindow *MainWindow, configSvc *services.ConfigService,
+	routerSvc *services.RouterService, logger *services.LoggingService) *fyne.Menu {
 
-	systray.SetIcon(getIconData())
-	systray.SetTitle("VPN Changer")
-	systray.SetTooltip("VPN Policy Switcher")
-
-	// Add menu items
-	mShow := systray.AddMenuItem("Show", "Show main window")
-	systray.AddSeparator()
-
-	// Add policy items
 	config := configSvc.GetConfig()
-	policyItems := make([]*systray.MenuItem, 0)
 
+	// Create menu items slice
+	items := make([]*fyne.MenuItem, 0)
+
+	// Add "Show" menu item
+	showItem := fyne.NewMenuItem("Show", func() {
+		mainWindow.Show()
+	})
+	items = append(items, showItem)
+
+	// Add separator
+	items = append(items, fyne.NewMenuItemSeparator())
+
+	// Add policy menu items
 	for _, policy := range config.Policies {
-		item := systray.AddMenuItem(policy.DisplayName, fmt.Sprintf("Switch to %s", policy.DisplayName))
-		if policy.Name == config.CurrentPolicy {
-			item.Check()
-		}
-		policyItems = append(policyItems, item)
-	}
+		policyName := policy.Name
+		displayName := policy.DisplayName
 
-	systray.AddSeparator()
-	mQuit := systray.AddMenuItem("Quit", "Quit the application")
+		item := fyne.NewMenuItem(displayName, func() {
+			logger.Info(fmt.Sprintf("Switching to policy from tray: %s", policyName))
 
-	// Handle menu item clicks
-	go func() {
-		for {
-			select {
-			case <-mShow.ClickedCh:
-				mainWindow.Show()
-
-			case <-mQuit.ClickedCh:
-				systray.Quit()
-				mainWindow.app.Quit()
-				return
-			}
-		}
-	}()
-
-	// Handle policy switches
-	for i, item := range policyItems {
-		policyName := config.Policies[i].Name
-		menuItem := item
-
-		go func() {
-			for range menuItem.ClickedCh {
-				logger.Info(fmt.Sprintf("Switching to policy from tray: %s", policyName))
-
-				err := routerSvc.SwitchPolicy(policyName)
-				if err != nil {
-					logger.Error("Failed to switch policy from tray", err)
-				} else {
-					// Update menu items
-					updateTrayPolicyStates(policyItems, policyName, configSvc)
-					mainWindow.updateStatus()
-					mainWindow.updateButtonStates()
-				}
-			}
-		}()
-	}
-}
-
-// updateTrayPolicyStates updates the checked state of policy menu items
-func updateTrayPolicyStates(items []*systray.MenuItem, currentPolicy string, configSvc *services.ConfigService) {
-	config := configSvc.GetConfig()
-	for i, item := range items {
-		if i < len(config.Policies) {
-			if config.Policies[i].Name == currentPolicy {
-				item.Check()
+			err := routerSvc.SwitchPolicy(policyName)
+			if err != nil {
+				logger.Error("Failed to switch policy from tray", err)
 			} else {
-				item.Uncheck()
+				mainWindow.updateStatus()
+				mainWindow.updateButtonStates()
 			}
-		}
-	}
-}
+		})
 
-// getIconData returns the icon data for the system tray
-func getIconData() []byte {
-	// This is a simple 16x16 icon - in production you'd use a proper icon
-	// For now, returning a minimal valid ICO file
-	return []byte{
-		0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x10, 0x10,
-		0x00, 0x00, 0x01, 0x00, 0x20, 0x00, 0x68, 0x04,
-		0x00, 0x00, 0x16, 0x00, 0x00, 0x00, 0x28, 0x00,
-		// ... (truncated for brevity - in real app, embed proper icon)
+		// Mark current policy as checked
+		if policy.Name == config.CurrentPolicy {
+			item.Checked = true
+		}
+
+		items = append(items, item)
 	}
+
+	// Add separator before Quit
+	items = append(items, fyne.NewMenuItemSeparator())
+
+	// Add "Quit" menu item
+	quitItem := fyne.NewMenuItem("Quit", func() {
+		mainWindow.app.Quit()
+	})
+	items = append(items, quitItem)
+
+	// Create and return the menu
+	return fyne.NewMenu("VPN Changer", items...)
 }

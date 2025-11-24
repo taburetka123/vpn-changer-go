@@ -4,10 +4,9 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"time"
 
 	"fyne.io/fyne/v2/app"
-	"github.com/getlantern/systray"
+	"fyne.io/fyne/v2/driver/desktop"
 
 	"vpn-changer/internal/gui"
 	"vpn-changer/internal/services"
@@ -55,22 +54,19 @@ func main() {
 
 	// Create the Fyne app
 	fyneApp := app.New()
-	fyneApp.SetIcon(gui.AppIcon)
+	fyneApp.SetIcon(gui.GetAppIcon())
 
 	// Create main window
 	mainWindow := gui.NewMainWindow(fyneApp, configSvc, routerSvc, startupSvc, logger)
 
-	// Start system tray in a goroutine
-	go func() {
-		systray.Run(func() {
-			gui.SetupSystemTray(mainWindow, configSvc, routerSvc, logger)
-		}, func() {
-			// Cleanup
-		})
-	}()
-
-	// Give systray time to initialize
-	time.Sleep(100 * time.Millisecond)
+	// Set up system tray using Fyne's built-in support
+	if desk, ok := fyneApp.(desktop.App); ok {
+		// Set system tray icon
+		desk.SetSystemTrayIcon(gui.GetSystemTrayIcon())
+		// Set system tray menu
+		menu := gui.CreateSystemTrayMenu(mainWindow, configSvc, routerSvc, logger)
+		desk.SetSystemTrayMenu(menu)
+	}
 
 	// Show or hide window based on flag
 	if !*minimized {
@@ -79,5 +75,4 @@ func main() {
 
 	// Run the app
 	fyneApp.Run()
-	systray.Quit()
 }
