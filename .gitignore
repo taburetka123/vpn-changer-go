@@ -5,9 +5,11 @@
 *.so
 *.dylib
 vpn-changer
+vpn-changer-gui
 vpn-changer-linux
 vpn-changer-macos
 vpn-changer-windows
+VPN Changer.app/
 
 # Test binary, built with `go test -c`
 *.test

@@ -120,6 +120,34 @@ dev-deps:
 	@echo "Installing development dependencies..."
 	@go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest 2>/dev/null || echo "Failed to install golangci-lint"
 
+# Install macOS app bundle to /Applications
+.PHONY: install-macos
+install-macos: build-gui
+	@echo "Creating macOS app bundle..."
+	@mkdir -p "VPN Changer.app/Contents/MacOS"
+	@mkdir -p "VPN Changer.app/Contents/Resources"
+	@cp $(APP_NAME)-gui "VPN Changer.app/Contents/MacOS/vpn-changer-gui"
+	@echo '<?xml version="1.0" encoding="UTF-8"?>' > "VPN Changer.app/Contents/Info.plist"
+	@echo '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '<plist version="1.0"><dict>' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '<key>CFBundleExecutable</key><string>vpn-changer-gui</string>' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '<key>CFBundleIconFile</key><string>icon</string>' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '<key>CFBundleIdentifier</key><string>com.vpnchanger.app</string>' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '<key>CFBundleName</key><string>VPN Changer</string>' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '<key>CFBundleDisplayName</key><string>VPN Changer</string>' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '<key>CFBundleVersion</key><string>$(VERSION)</string>' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '<key>CFBundleShortVersionString</key><string>$(VERSION)</string>' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '<key>CFBundlePackageType</key><string>APPL</string>' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '<key>LSMinimumSystemVersion</key><string>10.13</string>' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '<key>NSHighResolutionCapable</key><true/>' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '</dict></plist>' >> "VPN Changer.app/Contents/Info.plist"
+	@cp "/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericNetworkIcon.icns" "VPN Changer.app/Contents/Resources/icon.icns"
+	@echo "Installing to /Applications..."
+	@rm -rf "/Applications/VPN Changer.app"
+	@cp -r "VPN Changer.app" "/Applications/"
+	@touch "/Applications/VPN Changer.app"
+	@echo "Installed to /Applications/VPN Changer.app"
+
 # Show help
 .PHONY: help
 help:
@@ -133,6 +161,7 @@ help:
 	@echo "  dev-deps     - Install development dependencies"
 	@echo "  fmt          - Format source code"
 	@echo "  help         - Show this help message"
+	@echo "  install-macos - Build and install macOS app bundle"
 	@echo "  lint         - Run code linter"
 	@echo "  release      - Build optimized release version"
 	@echo "  run          - Build and run application"
