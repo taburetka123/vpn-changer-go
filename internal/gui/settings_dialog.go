@@ -161,14 +161,16 @@ func ShowSettingsDialog(parent fyne.Window, configSvc *services.ConfigService,
 		})
 	})
 
+	policyScroll := container.NewScroll(policyList)
+	policyScroll.SetMinSize(fyne.NewSize(0, 150))
+
 	policySection := container.NewBorder(
 		widget.NewLabelWithStyle("Policies", fyne.TextAlignLeading, fyne.TextStyle{Bold: true}),
 		addPolicyBtn,
 		nil,
 		nil,
-		container.NewScroll(policyList),
+		policyScroll,
 	)
-	policySection.Resize(fyne.NewSize(400, 200))
 
 	// Main content
 	content := container.NewVBox(
@@ -229,7 +231,7 @@ func showPolicyEditDialog(parent fyne.Window, policy *models.PolicyConfig, onSav
 		widget.NewFormItem("Display Name", displayNameEntry),
 	)
 
-	dialog.ShowCustomConfirm("Edit Policy", "Save", "Cancel", form,
+	d := dialog.NewCustomConfirm("Edit Policy", "Save", "Cancel", form,
 		func(save bool) {
 			if save {
 				policy.Name = nameEntry.Text
@@ -239,4 +241,6 @@ func showPolicyEditDialog(parent fyne.Window, policy *models.PolicyConfig, onSav
 				}
 			}
 		}, parent)
+	d.Resize(fyne.NewSize(350, 200))
+	d.Show()
 }

@@ -30,7 +30,7 @@ func NewMainWindow(app fyne.App, config *services.ConfigService, router *service
 	startup *services.StartupService, logger *services.LoggingService) *MainWindow {
 
 	window := app.NewWindow("VPN Changer")
-	window.Resize(fyne.NewSize(400, 300))
+	window.Resize(fyne.NewSize(600, 450))
 	window.CenterOnScreen()
 
 	mw := &MainWindow{
