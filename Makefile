@@ -46,7 +46,7 @@ build: deps
 .PHONY: build-gui
 build-gui: deps
 	@echo "Building GUI version for current platform..."
-	@go build $(LDFLAGS) -o $(APP_NAME)-gui cmd/main.go
+	@go build $(LDFLAGS) -o $(APP_NAME)-gui ./cmd/
 
 # Build for all supported platforms
 .PHONY: build-all
@@ -139,6 +139,7 @@ install-macos: build-gui
 	@echo '<key>CFBundleShortVersionString</key><string>$(VERSION)</string>' >> "VPN Changer.app/Contents/Info.plist"
 	@echo '<key>CFBundlePackageType</key><string>APPL</string>' >> "VPN Changer.app/Contents/Info.plist"
 	@echo '<key>LSMinimumSystemVersion</key><string>10.13</string>' >> "VPN Changer.app/Contents/Info.plist"
+	@echo '<key>LSUIElement</key><true/>' >> "VPN Changer.app/Contents/Info.plist"
 	@echo '<key>NSHighResolutionCapable</key><true/>' >> "VPN Changer.app/Contents/Info.plist"
 	@echo '</dict></plist>' >> "VPN Changer.app/Contents/Info.plist"
 	@cp "/System/Library/CoreServices/CoreTypes.bundle/Contents/Resources/GenericNetworkIcon.icns" "VPN Changer.app/Contents/Resources/icon.icns"

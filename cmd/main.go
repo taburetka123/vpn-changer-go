@@ -13,7 +13,7 @@ import (
 )
 
 var (
-	minimized = flag.Bool("minimized", false, "Start application minimized")
+	showWindow = flag.Bool("show", false, "Start with main window visible (default: start minimized to tray)")
 )
 
 func main() {
@@ -74,8 +74,11 @@ func main() {
 		desk.SetSystemTrayMenu(menu)
 	}
 
-	// Show or hide window based on flag
-	if !*minimized {
+	// Hide from dock on macOS (must be called after app is initialized)
+	HideFromDock()
+
+	// Show window only if --show flag is passed (default: start minimized to tray)
+	if *showWindow {
 		mainWindow.Show()
 	}
 
