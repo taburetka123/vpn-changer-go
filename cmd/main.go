@@ -56,6 +56,12 @@ func main() {
 	fyneApp := app.New()
 	fyneApp.SetIcon(gui.GetAppIcon())
 
+	// Add lifecycle listener to ensure clean exit on macOS with system tray
+	fyneApp.Lifecycle().SetOnStopped(func() {
+		logger.Info("Application stopping, forcing exit")
+		os.Exit(0)
+	})
+
 	// Create main window
 	mainWindow := gui.NewMainWindow(fyneApp, configSvc, routerSvc, startupSvc, logger)
 
