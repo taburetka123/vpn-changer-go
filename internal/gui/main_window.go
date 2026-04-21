@@ -49,7 +49,7 @@ func NewMainWindow(app fyne.App, config *services.ConfigService, router *service
 	// Handle window close event
 	window.SetCloseIntercept(func() {
 		if mw.config.GetConfig().MinimizeToTray {
-			window.Hide()
+			mw.Hide() // Use our Hide to clear content and reduce CPU
 		} else {
 			app.Quit()
 		}
@@ -214,12 +214,17 @@ func (mw *MainWindow) showAboutDialog() {
 
 // Show shows the main window
 func (mw *MainWindow) Show() {
+	// Rebuild UI content when showing (was cleared on hide to reduce CPU)
+	mw.setupUI()
+	mw.updateStatus()
 	mw.window.Show()
 }
 
 // Hide hides the main window
 func (mw *MainWindow) Hide() {
 	mw.window.Hide()
+	// Clear content to reduce CPU wakeups when minimized
+	mw.window.SetContent(container.NewWithoutLayout())
 }
 
 // GetWindow returns the underlying Fyne window
